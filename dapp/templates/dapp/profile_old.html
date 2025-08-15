@@ -1,0 +1,70 @@
+{% extends "main.html" %}
+{% block content %}
+<style>
+  .profile-container {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 1rem;
+  }
+
+  .follow-button {
+    margin-top: 10px;
+  }
+
+  .followers-list {
+    margin-top: 20px;
+  }
+
+  .followers-list ul {
+    list-style-type: none;
+    padding: 0;
+  }
+
+  .followers-list li {
+    margin-bottom: 5px;
+  }
+</style>
+
+<h1>{{ user.username }}</h1>
+
+{# Follow/Unfollow button #}
+{% if request.user != user %}
+  <div class="follow-button">
+    {% if is_following %}
+      <form method="POST" action="{% url 'unfollow-user' user.id %}">
+        {% csrf_token %}
+        <button type="submit">Unfollow</button>
+      </form>
+    {% else %}
+      <form method="POST" action="{% url 'follow-user' user.id %}">
+        {% csrf_token %}
+        <button type="submit">Follow</button>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}
+
+{# Followers Section #}
+<div class="followers-list">
+  <h3>Followers ({{ followers.count }})</h3>
+  <ul>
+    {% for follower in followers %}
+      <li><a href="{% url 'user-profile' follower.id %}">{{ follower.username }}</a></li>
+    {% empty %}
+      <li>No followers yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="profile-container">
+  <div>
+    {% include "dapp/topics_components.html" %}
+  </div>
+  <div>
+    {% include "dapp/feed_components.html" %}
+  </div>
+  <div>
+    {% include "dapp/activity_components.html" %}
+  </div>
+</div>
+{% endblock content %}
